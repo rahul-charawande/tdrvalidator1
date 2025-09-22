@@ -68,12 +68,29 @@ app.post("/api/broadcast-validation/:blockID", async (req, res) => {
   writeJSON(validatedBlocksPath, validatedBlocks);
 
   // Broadcast to all peers including creator
-  const peers = [5000, 5001, 5002, 5003].filter(p => p !== PORT);
+  // const peers = [5000, 5001, 5002, 5003].filter(p => p !== PORT);
+  // for (const peer of peers) {
+  //   try {
+  //     await axios.post(`http://localhost:${peer}/api/receive-validation`, { block });
+  //   } catch (err) {
+  //     console.error(`Failed to sync with peer ${peer}:`, err.message);
+  //   }
+  // }
+
+
+  // Broadcast to all peers including creator
+  const peers = [
+    "https://tdrvalidator1.onrender.com",
+    "https://tdrvalidator2.onrender.com",
+    "https://tdrcreator1.onrender.com",
+  ];
+
+  // Remove self if needed
   for (const peer of peers) {
     try {
-      await axios.post(`http://localhost:${peer}/api/receive-validation`, { block });
+      await axios.post(`${peer}/api/receive-validation`, { block });
     } catch (err) {
-      console.error(`Failed to sync with peer ${peer}:`, err.message);
+      console.error(`❌ Failed to sync with peer ${peer}:`, err.message);
     }
   }
 
@@ -83,7 +100,7 @@ app.post("/api/broadcast-validation/:blockID", async (req, res) => {
 
 
 
-app.post("/api/receive-validation", async(req, res) => {
+app.post("/api/receive-validation", async (req, res) => {
   const { block } = req.body;
 
   let validatedBlocks = readJSON(validatedBlocksPath);
@@ -179,7 +196,7 @@ app.post("/api/receive-block", (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
   getAllBlocks().then(blocks => {
-  console.log("🔎 Blocks in DB:", blocks);
-});
+    console.log("🔎 Blocks in DB:", blocks);
+  });
 });
 
